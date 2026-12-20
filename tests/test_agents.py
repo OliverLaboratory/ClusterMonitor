@@ -168,6 +168,7 @@ class CodingAgentsTest(unittest.TestCase):
         self.assertEqual(self.mgr.resolve_agent_id("claude-opus-4-6"), "coder-h200")
         self.assertEqual(self.mgr.resolve_agent_id("claude-sonnet-4-5"), "coder-h100")
         self.assertEqual(self.mgr.resolve_agent_id("claude-haiku-4-5"), "coder-5090")
+        self.assertEqual(self.mgr.resolve_agent_id("muse-glimmer-1.5-30b"), "muse-glimmer")
         self.assertIsNone(self.mgr.resolve_agent_id("nonexistent-model"))
 
     def test_gpu_selection_prefers_highest_free_and_respects_reservations(self):
@@ -210,11 +211,11 @@ class CodingAgentsTest(unittest.TestCase):
         r = self.client.get("/v1/models")
         self.assertEqual(r.status_code, 401)
 
-        # Authorized /v1/models -> returns all 3 agents
+        # Authorized /v1/models -> returns all 4 agents
         r = self.client.get("/v1/models", headers={"Authorization": f"Bearer {raw_key}"})
         self.assertEqual(r.status_code, 200)
         ids = [m["id"] for m in r.get_json()["data"]]
-        self.assertEqual(ids, ["coder-5090", "coder-h100", "coder-h200"])
+        self.assertEqual(ids, ["coder-5090", "coder-h100", "muse-glimmer", "coder-h200"])
 
         # OpenAI chat completion auto-wakes coder-h100 on bf65 GPU 7 & streams!
         r = self.client.post(

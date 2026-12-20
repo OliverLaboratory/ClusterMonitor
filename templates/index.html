@@ -3807,6 +3807,7 @@ export ANTHROPIC_API_KEY="${key}"
 # Pick any hardware tier:
 claude --model coder-h200   # Frontier (Qwen3-Coder-Next 80B · H200 141GB)
 claude --model coder-h100   # Pro      (Qwen3.5-35B-A3B FP8  · H100 80GB)
+claude --model muse-glimmer # Pro      (Muse-Glimmer-1.5-30B · H100 80GB)
 claude --model coder-5090   # Fast     (Qwen3-Coder-30B-A3B  · RTX 5090)
 
 # Optional ~/.bashrc helper:
@@ -3828,6 +3829,7 @@ claude --model coder-5090   # Fast     (Qwen3-Coder-30B-A3B  · RTX 5090)
       "models": {
         "coder-h200": { "name": "H200 Frontier · Qwen3-Coder-Next 80B" },
         "coder-h100": { "name": "H100 Pro · Qwen3.5-35B-A3B FP8" },
+        "muse-glimmer": { "name": "H100 Pro · Muse-Glimmer-1.5-30B" },
         "coder-5090": { "name": "5090 Fast · Qwen3-Coder-30B-A3B" }
       }
     }
@@ -3840,7 +3842,7 @@ claude --model coder-5090   # Fast     (Qwen3-Coder-30B-A3B  · RTX 5090)
 //
 //   Base URL:  ${origin}/v1
 //   API Key:   ${key}
-//   Model ID:  coder-h200   (or coder-h100, or coder-5090)
+//   Model ID:  coder-h200   (or coder-h100, muse-glimmer, or coder-5090)
 //
 // Tip: Create 3 API Configuration Profiles in Roo Code / Cline
 // (one per model ID) to switch between 5090 / H100 / H200 in 1 click!`,
@@ -3862,6 +3864,12 @@ models:
     apiBase: "${origin}/v1"
     apiKey: "${key}"
     model: coder-h100
+    roles: [chat, edit, apply]
+  - name: "H100 Pro · Muse-Glimmer-1.5-30B"
+    provider: openai
+    apiBase: "${origin}/v1"
+    apiKey: "${key}"
+    model: muse-glimmer
     roles: [chat, edit, apply]
   - name: "5090 Fast · Qwen3-Coder-30B-A3B"
     provider: openai
