@@ -48,14 +48,14 @@
       "name": "Pro Coder (H100 80GB)",
       "tier": "pro",
       "gpu_label": "1× H100 · 80 GB HBM3",
-      "description": "Flagship Qwen4 reasoning & coding MoE in native FP8 with 131K context and adjustable reasoning effort.",
-      "model_id": "Qwen/Qwen4-35B-A3B-FP8",
-      "display_model": "Qwen4-35B-A3B (FP8)",
+      "description": "Qwen3.5 hybrid Gated-DeltaNet + MoE reasoning & coding model in native Hopper FP8 with 131K context.",
+      "model_id": "Qwen/Qwen3.5-35B-A3B-FP8",
+      "display_model": "Qwen3.5-35B-A3B (FP8)",
       "aliases": [
         "pro",
         "h100",
-        "qwen4-35b",
-        "qwen4-35b-a3b",
+        "qwen3.5-35b",
+        "qwen3.5-35b-a3b",
         "claude-sonnet-4-5",
         "claude-sonnet-4-5-20250929",
         "claude-sonnet-4-6"
@@ -73,8 +73,8 @@
         "--enable-prefix-caching",
         "--kv-cache-dtype", "fp8",
         "--enable-auto-tool-choice",
-        "--tool-call-parser", "qwen4",
-        "--reasoning-parser", "qwen4"
+        "--tool-call-parser", "qwen3_coder",
+        "--reasoning-parser", "qwen3"
       ],
       "env": {
         "VLLM_NO_USAGE_STATS": "1",

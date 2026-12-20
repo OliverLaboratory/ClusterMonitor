@@ -3806,7 +3806,7 @@ export ANTHROPIC_API_KEY="${key}"
 
 # Pick any hardware tier:
 claude --model coder-h200   # Frontier (Qwen3-Coder-Next 80B · H200 141GB)
-claude --model coder-h100   # Pro      (Qwen4-35B-A3B FP8    · H100 80GB)
+claude --model coder-h100   # Pro      (Qwen3.5-35B-A3B FP8  · H100 80GB)
 claude --model coder-5090   # Fast     (Qwen3-Coder-30B-A3B  · RTX 5090)
 
 # Optional ~/.bashrc helper:
@@ -3827,7 +3827,7 @@ claude --model coder-5090   # Fast     (Qwen3-Coder-30B-A3B  · RTX 5090)
       },
       "models": {
         "coder-h200": { "name": "H200 Frontier · Qwen3-Coder-Next 80B" },
-        "coder-h100": { "name": "H100 Pro · Qwen4-35B-A3B FP8" },
+        "coder-h100": { "name": "H100 Pro · Qwen3.5-35B-A3B FP8" },
         "coder-5090": { "name": "5090 Fast · Qwen3-Coder-30B-A3B" }
       }
     }
@@ -3857,7 +3857,7 @@ models:
     apiKey: "${key}"
     model: coder-h200
     roles: [chat, edit, apply]
-  - name: "H100 Pro · Qwen4-35B-A3B"
+  - name: "H100 Pro · Qwen3.5-35B-A3B"
     provider: openai
     apiBase: "${origin}/v1"
     apiKey: "${key}"

@@ -593,8 +593,10 @@ class AgentManager:
         timeout_sec = int(self.config.get("wake_timeout_sec", 300))
         local_port = int(rt.config["local_port"])
         deadline = time.time() + timeout_sec
+        attempt = 0
 
         while time.time() < deadline:
+            attempt += 1
             with rt.lock:
                 if rt.state != STATE_WAKING:
                     return False, f"Wake interrupted (state={rt.state})"
@@ -608,15 +610,15 @@ class AgentManager:
                     rt.status_message = f"Serving on {host} GPU {gpu_idx}"
                 return True, f"Ready on {host} GPU {gpu_idx}"
 
-            # Periodically verify the remote worker hasn't crashed during startup
-            if host and int(time.time()) % 6 == 0:
+            # Every ~6s verify the remote worker hasn't crashed during startup
+            if host and attempt % 3 == 0:
                 rc, out, _ = self._ssh_runner(
                     host,
                     f"AGENT_ID={shlex.quote(agent_id)} bash {shlex.quote(str(WORKER_SCRIPT))} status",
                     timeout=10,
                 )
                 if rc != 0 or "STOPPED" in out:
-                    tail = self.get_agent_logs(agent_id, host=host, lines=20)
+                    tail = self.get_agent_logs(agent_id, host=host, lines=25)
                     with rt.lock:
                         rt.state = STATE_ERROR
                         rt.last_error = tail[-400:] if tail else "vLLM exited during startup"

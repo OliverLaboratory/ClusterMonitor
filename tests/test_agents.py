@@ -300,7 +300,7 @@ class CodingAgentsTest(unittest.TestCase):
             "0, GPU-H0, NVIDIA H100 80GB HBM3, 4, 81559, 0\n"
             "7, GPU-H7, NVIDIA H100 80GB HBM3, 48000, 81559, 95\n"
             "===APPS===\n"
-            "42424, GPU-H7, 40000, gonzc11, vllm serve Qwen/Qwen4-35B-A3B-FP8\n"
+            "42424, GPU-H7, 40000, gonzc11, vllm serve Qwen/Qwen3.5-35B-A3B-FP8\n"
             "55555, GPU-H7, 8000, brownbp1, python train_protein_model.py\n"
         )
         self.mgr.watchdog_tick()
