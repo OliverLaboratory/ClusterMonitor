@@ -1197,6 +1197,277 @@
     border-color: var(--accent);
     transform: scale(1.1);
   }
+
+  /* --- Coding Agents section --- */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .agent-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s;
+  }
+  .agent-card:hover { border-color: var(--accent); }
+  .agent-card.state-ready { border-color: rgba(76, 175, 80, 0.55); }
+  .agent-card.state-waking { border-color: rgba(108, 140, 255, 0.65); }
+  .agent-card.state-yielded { border-color: rgba(255, 152, 0, 0.45); }
+  .agent-card.state-error { border-color: rgba(244, 67, 54, 0.55); }
+  .agent-card.state-disabled { opacity: 0.6; }
+
+  .agent-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .agent-title { font-size: 0.96rem; font-weight: 600; color: var(--text); }
+  .agent-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 2px; }
+  .agent-model-code {
+    display: inline-block;
+    font-size: 0.72rem;
+    color: var(--accent);
+    background: rgba(108, 140, 255, 0.1);
+    border: 1px solid rgba(108, 140, 255, 0.25);
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+  .agent-pill {
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+  .agent-pill.ready    { color: var(--green);  border-color: var(--green);  background: rgba(76,175,80,0.12); }
+  .agent-pill.waking   { color: var(--accent); border-color: var(--accent); background: rgba(108,140,255,0.14); animation: pulse 1.3s infinite; }
+  .agent-pill.idle     { color: var(--text-dim); border-color: var(--card-border); background: rgba(255,255,255,0.03); }
+  .agent-pill.yielding { color: var(--yellow); border-color: var(--yellow); background: rgba(255,152,0,0.12); animation: pulse 1.2s infinite; }
+  .agent-pill.yielded  { color: var(--yellow); border-color: var(--yellow); background: rgba(255,152,0,0.1); }
+  .agent-pill.error    { color: var(--red);    border-color: var(--red);    background: rgba(244,67,54,0.12); }
+  .agent-pill.disabled { color: var(--text-dim); border-color: var(--card-border); }
+
+  .agent-desc { font-size: 0.73rem; color: var(--text-dim); line-height: 1.45; }
+  .agent-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+    font-size: 0.72rem;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+  }
+  .agent-meta .am-k { color: var(--text-dim); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .agent-meta .am-v { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 1px; }
+  .agent-msg {
+    font-size: 0.72rem;
+    color: var(--text-dim);
+    background: rgba(255,255,255,0.02);
+    border-left: 2px solid var(--card-border);
+    padding: 5px 8px;
+    border-radius: 0 4px 4px 0;
+    word-break: break-word;
+  }
+  .agent-card.state-ready .agent-msg { border-left-color: var(--green); color: var(--text); }
+  .agent-card.state-yielded .agent-msg { border-left-color: var(--yellow); color: var(--yellow); }
+  .agent-card.state-error .agent-msg { border-left-color: var(--red); color: var(--red); }
+
+  .agent-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    margin-top: auto;
+    padding-top: 4px;
+  }
+  .ag-btn {
+    font-family: inherit;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid var(--card-border);
+    background: transparent;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .ag-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .ag-btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0d14; }
+  .ag-btn.primary:hover { filter: brightness(1.1); color: #0b0d14; }
+  .ag-btn.warn { border-color: var(--yellow); color: var(--yellow); }
+  .ag-btn.warn:hover { background: rgba(255,152,0,0.14); }
+  .ag-btn.danger { border-color: var(--red); color: var(--red); }
+  .ag-btn.danger:hover { background: rgba(244,67,54,0.14); }
+  .ag-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .agent-admin-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed var(--card-border);
+    font-size: 0.7rem;
+    color: var(--text-dim);
+  }
+  .agent-admin-row select, .agent-admin-row input[type=number] {
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.7rem;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+
+  .gpu-agent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: rgba(108, 140, 255, 0.14);
+    border: 1px solid rgba(108, 140, 255, 0.45);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .gpu-agent-yield {
+    font-family: inherit;
+    font-size: 0.65rem;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--yellow);
+    background: transparent;
+    color: var(--yellow);
+    cursor: pointer;
+  }
+  .gpu-agent-yield:hover { background: rgba(255,152,0,0.16); }
+
+  /* Setup & API Keys panel */
+  .agent-setup-panel {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+  .setup-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(360px, 1.5fr);
+    gap: 18px;
+  }
+  @media (max-width: 860px) {
+    .setup-grid { grid-template-columns: 1fr; }
+  }
+  .setup-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .setup-tab {
+    font-family: inherit;
+    font-size: 0.72rem;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid var(--card-border);
+    background: var(--bg);
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+  .setup-tab.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(108, 140, 255, 0.12);
+    font-weight: 600;
+  }
+  .code-block-wrap {
+    position: relative;
+  }
+  .code-block {
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--text);
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    font-family: inherit;
+    font-size: 0.68rem;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--card-border);
+    background: var(--card);
+    color: var(--text-dim);
+    cursor: pointer;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .key-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--bg);
+    font-size: 0.73rem;
+    margin-bottom: 6px;
+  }
+  .new-key-banner {
+    background: rgba(76, 175, 80, 0.1);
+    border: 1px solid var(--green);
+    border-radius: 6px;
+    padding: 10px 12px;
+    margin: 8px 0 10px 0;
+    font-size: 0.74rem;
+    word-break: break-all;
+  }
+  .logs-box {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    width: min(860px, 95vw);
+    max-height: 82vh;
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px;
+  }
+  .logs-pre {
+    background: var(--bg);
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 12px;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    overflow: auto;
+    flex: 1;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text);
+    margin-top: 10px;
+  }
 </style>
 </head>
 <body>
@@ -1211,6 +1482,7 @@
 </header>
 <nav class="topnav">
   <a onclick="goToSection('overview')">Overview</a>
+  <a onclick="goToSection('agents')">Agents</a>
   <a onclick="goToSection('reserve')">Reserve</a>
   <a onclick="goToSection('leaderboard')">CO₂</a>
   <a onclick="goToSection('users')">Users</a>
@@ -1271,11 +1543,90 @@
   </div>
 </div>
 
+<div id="agent-logs-overlay" onclick="hideAgentLogs()" style="position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;align-items:center;justify-content:center;z-index:1001;padding:20px;">
+  <div class="logs-box" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <strong id="agent-logs-title" style="font-size:0.92rem;">Agent Logs</strong>
+      <div style="display:flex;gap:8px;">
+        <button class="ag-btn" onclick="refreshAgentLogs()">Refresh</button>
+        <button class="ag-btn" onclick="hideAgentLogs()">Close</button>
+      </div>
+    </div>
+    <pre id="agent-logs-pre" class="logs-pre">Loading...</pre>
+  </div>
+</div>
+
 <div class="overview-title sec-head" onclick="toggleSection('overview')">
   <span class="sec-chev" id="chev-overview">▼</span><span>Overview</span>
 </div>
 <div class="sec-body" id="body-overview">
   <div class="overview" id="overview-grid"></div>
+</div>
+
+<div class="overview-title sec-head" style="margin-top:8px;" onclick="toggleSection('agents')">
+  <span class="sec-chev" id="chev-agents">▼</span><span>Coding Agents</span>
+  <button class="rsv-info" onclick="event.stopPropagation(); toggleAgentsInfo()" title="How GPU sharing & coding agents work">i</button>
+  <button id="agent-setup-toggle" class="rsv-toggle" onclick="event.stopPropagation(); toggleAgentSetup()">{% if is_admin %}🔑 API Keys &amp; IDE Setup{% else %}💻 IDE Setup{% endif %}</button>
+</div>
+<div class="sec-body" id="body-agents">
+  <div id="agents-info" class="rsv-info-panel" style="display:none;margin-bottom:12px;">
+    <strong>Compute-first open-source coding agents (RTX 5090 · H100 · H200).</strong>
+    Each tier borrows at most <b>1 free GPU</b> when actively used and automatically releases
+    <b>100% of VRAM (0 MiB)</b> back to the lab when idle or when compute jobs need the hardware.
+    <ul>
+      <li><b>Auto-Wake on Demand:</b> Sending a request from Claude Code, OpenCode, or VS Code automatically loads the model onto a free, unreserved GPU (~25–60s cold start, then instant).</li>
+      <li><b>Idle Auto-Unload:</b> After the idle timeout (default 15m) with no active requests, vLLM stops cleanly so <code>nvidia-smi</code> shows 0 MiB used.</li>
+      <li><b>Compute Priority:</b> If any lab member launches a training/inference job on that GPU, makes a reservation claiming the server, or clicks <b>Yield GPU</b>, the agent drains and unloads immediately.</li>
+      <li><b>Smart GPU Picking:</b> Multi-GPU servers (<code>bf65</code> 8×H100, <code>bf64</code> 4×H200) pick from the highest GPU index down (GPU 7 / GPU 3 first) to avoid default <code>CUDA_VISIBLE_DEVICES=0</code> collisions.</li>
+    </ul>
+  </div>
+
+  <div id="agent-setup-panel" class="agent-setup-panel" style="display:none;">
+    <div class="setup-grid">
+      {% if is_admin %}
+      <div>
+        <div style="font-size:0.84rem;font-weight:600;margin-bottom:6px;">Lab API Keys <span style="font-size:0.68rem;color:var(--accent);font-weight:500;">(admin only)</span></div>
+        <div style="font-size:0.72rem;color:var(--text-dim);margin-bottom:10px;">
+          Issue or revoke <code>olab-...</code> keys for lab members. Works for both OpenAI (<code>/v1/chat/completions</code>) and Anthropic (<code>/v1/messages</code>) clients.
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="new-key-user" type="text" value="{{ username }}" placeholder="username"
+                 style="width:120px;background:var(--bg);border:1px solid var(--card-border);color:var(--text);font-family:inherit;font-size:0.76rem;padding:6px 9px;border-radius:5px;">
+          <input id="new-key-label" type="text" placeholder="label (e.g. laptop-vscode)"
+                 style="flex:1;min-width:130px;background:var(--bg);border:1px solid var(--card-border);color:var(--text);font-family:inherit;font-size:0.76rem;padding:6px 9px;border-radius:5px;">
+          <button class="ag-btn primary" onclick="createApiKey()">+ Create Key</button>
+        </div>
+        <div id="new-key-banner" class="new-key-banner" style="display:none;"></div>
+        <div id="api-keys-list" style="font-size:0.74rem;color:var(--text-dim);">Loading keys...</div>
+      </div>
+      {% else %}
+      <div>
+        <div style="font-size:0.84rem;font-weight:600;margin-bottom:6px;">Lab API Key</div>
+        <div style="font-size:0.74rem;color:var(--text-dim);line-height:1.55;">
+          API keys (<code>olab-...</code>) are issued by lab admins. Ask an admin for your personal key, then paste it into any of the editor/terminal configs on the right.
+        </div>
+      </div>
+      {% endif %}
+      <div>
+        <div style="font-size:0.84rem;font-weight:600;margin-bottom:6px;">Connect Your Editor / Terminal</div>
+        <div class="setup-tabs">
+          <button class="setup-tab active" data-tab="claude" onclick="selectSetupTab('claude')">Claude Code (CLI)</button>
+          <button class="setup-tab" data-tab="opencode" onclick="selectSetupTab('opencode')">OpenCode (TUI)</button>
+          <button class="setup-tab" data-tab="cline" onclick="selectSetupTab('cline')">VS Code · Cline / Roo</button>
+          <button class="setup-tab" data-tab="continue" onclick="selectSetupTab('continue')">VS Code · Continue</button>
+          <button class="setup-tab" data-tab="curl" onclick="selectSetupTab('curl')">cURL Test</button>
+        </div>
+        <div class="code-block-wrap">
+          <button class="copy-btn" id="setup-copy-btn" onclick="copySetupCode()">Copy</button>
+          <pre id="setup-code" class="code-block"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="agents-grid" id="agents-grid">
+    <div class="agent-card"><div class="skeleton"></div><div class="skeleton" style="width:70%"></div></div>
+  </div>
 </div>
 
 <div class="overview-title sec-head" style="margin-top:8px;" onclick="toggleSection('reserve')">
@@ -2216,10 +2567,16 @@ function renderServer(s) {
       const a = analyzeGpu(g);
       const btn = `<button class="gpu-info-btn gpu-${a.level}" title="${a.state} — click for tips"
           onclick="showGpuInfo('${s.name}', ${g.index})">i</button>`;
-      html += `<div style="display:flex;gap:12px;align-items:center;margin:-2px 0 4px 88px;">
+      const hostedAgent = findHostedAgent(s.name, g.index);
+      const agentTag = hostedAgent
+        ? `<span class="gpu-agent-badge">🤖 ${esc(hostedAgent.id)}</span>
+           <button class="gpu-agent-yield" onclick="unloadAgent('${esc(hostedAgent.id)}')" title="Unload agent immediately to free GPU for compute">Yield GPU</button>`
+        : '';
+      html += `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-2px 0 4px 88px;">
         <span class="gpu-temp">Util: ${g.util_pct}%</span>
         <span class="gpu-temp">Temp: ${g.temp_c}&deg;C</span>
         ${btn}
+        ${agentTag}
       </div>`;
     }
   }
@@ -2503,8 +2860,9 @@ async function fetchData() {
   btn.textContent = 'Refreshing...';
 
   try {
-    const [resp, _rsv, _pres, _lb] = await Promise.all([
+    const [resp, _ag, _rsv, _pres, _lb] = await Promise.all([
       fetch('/api/servers'),
+      fetchAgents(),
       fetchReservations(),
       fetchPresence(),
       fetchLeaderboard(),
@@ -3379,7 +3737,385 @@ function scrollToUser(username) {
 }
 
 // ---- Collapsible sections ----
-const SECTION_KEYS = ['overview', 'reserve', 'leaderboard', 'users', 'details'];
+const IS_ADMIN = {{ 'true' if is_admin else 'false' }};
+const SECTION_KEYS = ['overview', 'agents', 'reserve', 'leaderboard', 'users', 'details'];
+
+// ---- Coding Agents UI ----
+let __lastAgentsPayload = null;
+let __activeSetupTab = 'claude';
+let __lastCreatedKey = null;
+let __logsAgentId = null;
+let __fastAgentTimer = null;
+
+function findHostedAgent(serverName, gpuIndex) {
+  const agents = (__lastAgentsPayload && __lastAgentsPayload.agents) || [];
+  return agents.find(a =>
+    (a.state === 'ready' || a.state === 'waking' || a.state === 'yielding') &&
+    a.host === serverName &&
+    a.gpu_index === gpuIndex
+  ) || null;
+}
+
+function fmtCountdown(sec) {
+  if (sec == null) return '—';
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return m > 0 ? `${m}m ${String(r).padStart(2, '0')}s` : `${r}s`;
+}
+
+function fmtTokens(n) {
+  if (!n) return '0';
+  if (n >= 1e6) return (n / 1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + 'k';
+  return String(n);
+}
+
+function toggleAgentsInfo() {
+  const el = document.getElementById('agents-info');
+  if (el) el.style.display = el.style.display === 'none' ? '' : 'none';
+}
+
+function toggleAgentSetup() {
+  const el = document.getElementById('agent-setup-panel');
+  if (!el) return;
+  const open = el.style.display === 'none';
+  el.style.display = open ? '' : 'none';
+  if (open) {
+    if (IS_ADMIN) fetchApiKeys();
+    renderSetupCode();
+  }
+}
+
+function selectSetupTab(tab) {
+  __activeSetupTab = tab;
+  document.querySelectorAll('.setup-tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.tab === tab);
+  });
+  renderSetupCode();
+}
+
+function renderSetupCode() {
+  const origin = window.location.origin;
+  const key = __lastCreatedKey || 'olab-YOUR_API_KEY';
+  const snippets = {
+    claude: `# Run Claude Code against Oliver Lab open-source agents (native /v1/messages)
+export ANTHROPIC_BASE_URL="${origin}"
+export ANTHROPIC_AUTH_TOKEN="${key}"
+export ANTHROPIC_API_KEY="${key}"
+
+# Pick any hardware tier:
+claude --model coder-h200   # Frontier (Qwen3-Coder-Next 80B · H200 141GB)
+claude --model coder-h100   # Pro      (Qwen4-35B-A3B FP8    · H100 80GB)
+claude --model coder-5090   # Fast     (Qwen3-Coder-30B-A3B  · RTX 5090)
+
+# Optional ~/.bashrc helper:
+# lab-claude() { ANTHROPIC_BASE_URL="${origin}" ANTHROPIC_AUTH_TOKEN="${key}" claude --model "\${1:-coder-h200}" "\${@:2}"; }`,
+
+    opencode: `// ~/.config/opencode/opencode.json
+// Install: curl -fsSL https://opencode.ai/install | bash
+// Then run 'opencode' and switch models anytime with /models
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "oliver-lab": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Oliver Lab Cluster",
+      "options": {
+        "baseURL": "${origin}/v1",
+        "apiKey": "${key}"
+      },
+      "models": {
+        "coder-h200": { "name": "H200 Frontier · Qwen3-Coder-Next 80B" },
+        "coder-h100": { "name": "H100 Pro · Qwen4-35B-A3B FP8" },
+        "coder-5090": { "name": "5090 Fast · Qwen3-Coder-30B-A3B" }
+      }
+    }
+  },
+  "model": "oliver-lab/coder-h200"
+}`,
+
+    cline: `// VS Code: Cline or Roo Code extension
+// Open extension Settings -> API Provider -> "OpenAI Compatible"
+//
+//   Base URL:  ${origin}/v1
+//   API Key:   ${key}
+//   Model ID:  coder-h200   (or coder-h100, or coder-5090)
+//
+// Tip: Create 3 API Configuration Profiles in Roo Code / Cline
+// (one per model ID) to switch between 5090 / H100 / H200 in 1 click!`,
+
+    continue: `# VS Code: Continue.dev extension (~/.continue/config.yaml)
+# Lets lab members switch between all 3 agents in the VS Code chat dropdown:
+name: Oliver Lab Coding Agents
+version: 1.0.0
+schema: v1
+models:
+  - name: "H200 Frontier · Qwen3-Coder-Next"
+    provider: openai
+    apiBase: "${origin}/v1"
+    apiKey: "${key}"
+    model: coder-h200
+    roles: [chat, edit, apply]
+  - name: "H100 Pro · Qwen4-35B-A3B"
+    provider: openai
+    apiBase: "${origin}/v1"
+    apiKey: "${key}"
+    model: coder-h100
+    roles: [chat, edit, apply]
+  - name: "5090 Fast · Qwen3-Coder-30B-A3B"
+    provider: openai
+    apiBase: "${origin}/v1"
+    apiKey: "${key}"
+    model: coder-5090
+    roles: [chat, edit, apply, autocomplete]`,
+
+    curl: `# List available coding agents
+curl -s "${origin}/v1/models" \\
+  -H "Authorization: Bearer ${key}" | python3 -m json.tool
+
+# Test OpenAI-compatible chat completion (auto-wakes GPU if idle)
+curl -s "${origin}/v1/chat/completions" \\
+  -H "Authorization: Bearer ${key}" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "model": "coder-h100",
+    "messages": [{"role": "user", "content": "Write a Python one-liner to invert a dict."}]
+  }'`
+  };
+  const pre = document.getElementById('setup-code');
+  if (pre) pre.textContent = snippets[__activeSetupTab] || snippets.claude;
+}
+
+async function copySetupCode() {
+  const pre = document.getElementById('setup-code');
+  const btn = document.getElementById('setup-copy-btn');
+  if (!pre) return;
+  try {
+    await navigator.clipboard.writeText(pre.textContent);
+    btn.textContent = 'Copied!';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+  } catch (e) {
+    btn.textContent = 'Select & Ctrl+C';
+    setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+  }
+}
+
+async function fetchApiKeys() {
+  const box = document.getElementById('api-keys-list');
+  if (!box) return;
+  try {
+    const resp = await fetch('/api/agent-keys');
+    const keys = await resp.json();
+    if (!keys.length) {
+      box.innerHTML = '<div style="color:var(--text-dim);padding:6px 0;">No API keys yet. Click <b>+ Create Key</b> above.</div>';
+      return;
+    }
+    box.innerHTML = keys.map(k => {
+      const used = k.last_used_at ? ('used ' + new Date(k.last_used_at * 1000).toLocaleString()) : 'never used';
+      return `<div class="key-row">
+        <div>
+          <span style="color:var(--accent);font-weight:600;">${esc(k.username || '')}</span>
+          <code style="margin-left:6px;">${esc(k.key_prefix)}&hellip;</code>
+          <span style="color:var(--text);margin-left:6px;font-weight:600;">${esc(k.label)}</span>
+          <div style="font-size:0.65rem;color:var(--text-dim);margin-top:2px;">${esc(used)}</div>
+        </div>
+        <button class="ag-btn danger" onclick="revokeApiKey(${k.id})">Revoke</button>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    box.textContent = 'Failed to load API keys.';
+  }
+}
+
+async function createApiKey() {
+  const userInp = document.getElementById('new-key-user');
+  const inp = document.getElementById('new-key-label');
+  const username = (userInp && userInp.value.trim()) || '';
+  const label = (inp && inp.value.trim()) || 'default';
+  try {
+    const resp = await fetch('/api/agent-keys', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, label }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) { alert(data.error || 'Failed to create key'); return; }
+    __lastCreatedKey = data.key;
+    if (inp) inp.value = '';
+    const banner = document.getElementById('new-key-banner');
+    if (banner) {
+      banner.style.display = '';
+      banner.innerHTML = `<div style="color:var(--green);font-weight:600;margin-bottom:4px;">New API key for <b>${esc(data.username || '')}</b> (copy now — shown once, also filled into snippets &rarr;):</div>
+        <code style="user-select:all;color:var(--text);">${esc(data.key)}</code>`;
+    }
+    renderSetupCode();
+    fetchApiKeys();
+  } catch (e) {
+    alert('Network error: ' + e.message);
+  }
+}
+
+async function revokeApiKey(id) {
+  if (!confirm('Revoke this API key immediately?')) return;
+  const resp = await fetch('/api/agent-keys/' + id + '/revoke', { method: 'POST' });
+  if (resp.ok) fetchApiKeys();
+}
+
+function renderAgentCard(a) {
+  const stateLabels = {
+    ready: '● READY',
+    waking: '◐ WAKING…',
+    idle: '○ IDLE · 0 VRAM',
+    yielding: '◐ YIELDING…',
+    yielded: '⏸ YIELDED',
+    error: '✕ ERROR',
+    disabled: '⊘ DISABLED',
+  };
+  const pill = `<span class="agent-pill ${esc(a.state)}">${stateLabels[a.state] || esc(a.state)}</span>`;
+  const pool = a.pool || {};
+  const freeStr = pool.total_gpus != null
+    ? `${pool.free_gpus} / ${pool.total_gpus} free` + (pool.reserved_gpus ? ` (${pool.reserved_gpus} rsv)` : '')
+    : '—';
+  const locStr = a.host ? `${a.host} · GPU ${a.gpu_index}` : `Pool: ${(a.hosts || []).join(', ')}`;
+  const vramStr = a.state === 'ready' && a.vram_mb ? fmtMem(a.vram_mb) : (a.state === 'waking' ? 'loading…' : '0 MiB (free)');
+  const idleStr = a.state === 'ready'
+    ? (a.in_flight > 0 ? `${a.in_flight} active req` : `unloads in ${fmtCountdown(a.idle_remaining_sec)}`)
+    : `timeout ${Math.round((a.settings?.idle_timeout_sec || 900) / 60)}m`;
+  const st = a.stats || {};
+  const statsStr = `${st.requests_24h || 0} req · ${fmtTokens((st.prompt_tokens_24h || 0) + (st.completion_tokens_24h || 0))} tok`;
+
+  const canWake = a.settings?.enabled && !['ready', 'waking', 'yielding'].includes(a.state);
+  const canYield = ['ready', 'waking'].includes(a.state);
+  const idleMin = Math.round((a.settings?.idle_timeout_sec || 900) / 60);
+
+  const adminControls = IS_ADMIN ? `
+    <div class="agent-admin-row">
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" ${a.settings?.enabled ? 'checked' : ''}
+               onchange="updateAgentSetting('${esc(a.id)}', {enabled: this.checked})"> Enabled
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+        <input type="checkbox" ${a.settings?.auto_wake ? 'checked' : ''}
+               onchange="updateAgentSetting('${esc(a.id)}', {auto_wake: this.checked})"> Auto-wake
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;margin-left:auto;">
+        Idle
+        <select onchange="updateAgentSetting('${esc(a.id)}', {idle_timeout_sec: parseInt(this.value, 10) * 60})">
+          ${[5, 10, 15, 30, 60].map(m => `<option value="${m}" ${idleMin === m ? 'selected' : ''}>${m}m</option>`).join('')}
+        </select>
+      </label>
+    </div>` : '';
+
+  return `<div class="agent-card state-${esc(a.state)}">
+    <div class="agent-head">
+      <div>
+        <div class="agent-title">${esc(a.name)}</div>
+        <div class="agent-sub">${esc(a.gpu_label)} &middot; ${Math.round((a.max_model_len || 0) / 1024)}K ctx</div>
+        <span class="agent-model-code" title="Model ID for API clients">${esc(a.id)} &rarr; ${esc(a.display_model)}</span>
+      </div>
+      ${pill}
+    </div>
+    <div class="agent-desc">${esc(a.description)}</div>
+    <div class="agent-meta">
+      <div><div class="am-k">Placement</div><div class="am-v">${esc(locStr)}</div></div>
+      <div><div class="am-k">Pool Availability</div><div class="am-v" style="color:${pool.free_gpus > 0 ? 'var(--green)' : 'var(--yellow)'}">${esc(freeStr)}</div></div>
+      <div><div class="am-k">GPU VRAM</div><div class="am-v">${esc(vramStr)}</div></div>
+      <div><div class="am-k">Idle / Active</div><div class="am-v">${esc(idleStr)}</div></div>
+      <div style="grid-column:span 2;"><div class="am-k">24h Lab Usage</div><div class="am-v">${esc(statsStr)}</div></div>
+    </div>
+    <div class="agent-msg">${esc(a.status_message || '')}</div>
+    <div class="agent-actions">
+      <button class="ag-btn primary" ${canWake ? '' : 'disabled'} onclick="wakeAgent('${esc(a.id)}')">Wake / Preload</button>
+      <button class="ag-btn warn" ${canYield ? '' : 'disabled'} onclick="unloadAgent('${esc(a.id)}')">Yield GPU</button>
+      <button class="ag-btn" style="margin-left:auto;" onclick="openAgentLogs('${esc(a.id)}')">Logs</button>
+    </div>
+    ${adminControls}
+  </div>`;
+}
+
+async function fetchAgents() {
+  try {
+    const resp = await fetch('/api/agents');
+    if (!resp.ok) return;
+    const data = await resp.json();
+    __lastAgentsPayload = data;
+    const grid = document.getElementById('agents-grid');
+    if (grid) {
+      grid.innerHTML = (data.agents || []).map(renderAgentCard).join('');
+    }
+    // Poll every 4s while any agent is transitioning (waking / yielding)
+    const busy = (data.agents || []).some(a => a.state === 'waking' || a.state === 'yielding');
+    if (busy && !__fastAgentTimer) {
+      __fastAgentTimer = setInterval(fetchAgents, 4000);
+    } else if (!busy && __fastAgentTimer) {
+      clearInterval(__fastAgentTimer);
+      __fastAgentTimer = null;
+    }
+  } catch (e) {}
+}
+
+async function wakeAgent(id) {
+  try {
+    const resp = await fetch('/api/agents/' + encodeURIComponent(id) + '/wake', { method: 'POST' });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) alert(data.message || data.error || 'Could not wake agent');
+    await fetchAgents();
+  } catch (e) {
+    alert('Network error: ' + e.message);
+  }
+}
+
+async function unloadAgent(id) {
+  try {
+    const resp = await fetch('/api/agents/' + encodeURIComponent(id) + '/unload', { method: 'POST' });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) alert(data.message || data.error || 'Could not unload agent');
+    await fetchData();
+  } catch (e) {
+    alert('Network error: ' + e.message);
+  }
+}
+
+async function updateAgentSetting(id, patch) {
+  try {
+    const resp = await fetch('/api/agents/' + encodeURIComponent(id) + '/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (!resp.ok) alert(data.error || 'Failed to update settings');
+    await fetchAgents();
+  } catch (e) {
+    alert('Network error: ' + e.message);
+  }
+}
+
+function openAgentLogs(id) {
+  __logsAgentId = id;
+  document.getElementById('agent-logs-title').textContent = `Logs · ${id}`;
+  document.getElementById('agent-logs-overlay').style.display = 'flex';
+  refreshAgentLogs();
+}
+
+function hideAgentLogs() {
+  document.getElementById('agent-logs-overlay').style.display = 'none';
+}
+
+async function refreshAgentLogs() {
+  if (!__logsAgentId) return;
+  const pre = document.getElementById('agent-logs-pre');
+  pre.textContent = 'Loading...';
+  try {
+    const resp = await fetch('/api/agents/' + encodeURIComponent(__logsAgentId) + '/logs?lines=120');
+    const data = await resp.json();
+    pre.textContent = data.logs || '(no logs)';
+    pre.scrollTop = pre.scrollHeight;
+  } catch (e) {
+    pre.textContent = 'Failed to fetch logs: ' + e.message;
+  }
+}
 
 function goToSection(key) {
   const body = document.getElementById('body-' + key);

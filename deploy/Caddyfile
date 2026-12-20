@@ -6,7 +6,24 @@ compute.oliverlaboratory.com {
 		reverse_proxy 127.0.0.1:5111
 	}
 
-	# Everything else goes to the Flask app via the reverse SSH tunnel
+	# OpenAI + Anthropic Coding Agent API gateway:
+	# - flush_interval -1 ensures instant SSE token streaming with zero buffering
+	# - extended read timeout allows on-demand cold GPU wake (up to 5m)
+	handle /v1/* {
+		reverse_proxy 127.0.0.1:5111 {
+			flush_interval -1
+			header_up X-Forwarded-Proto https
+			header_up X-Forwarded-Host {host}
+			transport http {
+				dial_timeout 15s
+				response_header_timeout 360s
+				read_timeout 600s
+				write_timeout 600s
+			}
+		}
+	}
+
+	# Everything else goes to the Flask dashboard via the reverse SSH tunnel
 	handle {
 		reverse_proxy 127.0.0.1:5111 {
 			header_up X-Forwarded-Proto https

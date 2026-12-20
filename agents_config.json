@@ -1,0 +1,119 @@
+{
+  "controller_host": "augustine",
+  "hf_cache_dir": "/home/gonzc11/llm_agents/hf_cache",
+  "vllm_venv": "/home/gonzc11/llm_agents/venv",
+  "default_idle_timeout_sec": 900,
+  "watchdog_interval_sec": 8,
+  "yield_drain_timeout_sec": 15,
+  "wake_timeout_sec": 300,
+  "gpu_free_mem_threshold_mb": 500,
+  "agents": [
+    {
+      "id": "coder-5090",
+      "name": "Fast Coder (RTX 5090)",
+      "tier": "fast",
+      "gpu_label": "1× RTX 5090 · 32 GB",
+      "description": "Ultra-fast MoE coding agent (3B active params, 150+ tok/s) for rapid edits, autocomplete, and iterative debugging.",
+      "model_id": "cyankiwi/Qwen3-Coder-30B-A3B-Instruct-AWQ-4bit",
+      "display_model": "Qwen3-Coder-30B-A3B-Instruct (AWQ-4bit)",
+      "aliases": [
+        "fast",
+        "5090",
+        "qwen3-coder-30b",
+        "claude-haiku-4-5",
+        "claude-haiku-4-5-20251001",
+        "claude-3-5-haiku-latest"
+      ],
+      "hosts": ["aquinas", "augustine", "ignatius", "chesterton", "origen"],
+      "prefer_high_gpu_index": false,
+      "remote_port": 18401,
+      "local_port": 18401,
+      "idle_timeout_sec": 900,
+      "max_model_len": 65536,
+      "gpu_memory_utilization": 0.90,
+      "vllm_extra_args": [
+        "--quantization", "awq_marlin",
+        "--enable-prefix-caching",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser", "qwen3_coder",
+        "--kv-cache-dtype", "fp8"
+      ],
+      "env": {
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1"
+      }
+    },
+    {
+      "id": "coder-h100",
+      "name": "Pro Coder (H100 80GB)",
+      "tier": "pro",
+      "gpu_label": "1× H100 · 80 GB HBM3",
+      "description": "Flagship Qwen4 reasoning & coding MoE in native FP8 with 131K context and adjustable reasoning effort.",
+      "model_id": "Qwen/Qwen4-35B-A3B-FP8",
+      "display_model": "Qwen4-35B-A3B (FP8)",
+      "aliases": [
+        "pro",
+        "h100",
+        "qwen4-35b",
+        "qwen4-35b-a3b",
+        "claude-sonnet-4-5",
+        "claude-sonnet-4-5-20250929",
+        "claude-sonnet-4-6"
+      ],
+      "hosts": ["bf65"],
+      "prefer_high_gpu_index": true,
+      "remote_port": 18402,
+      "local_port": 18402,
+      "idle_timeout_sec": 900,
+      "max_model_len": 131072,
+      "gpu_memory_utilization": 0.88,
+      "vllm_extra_args": [
+        "--trust-remote-code",
+        "--language-model-only",
+        "--enable-prefix-caching",
+        "--kv-cache-dtype", "fp8",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser", "qwen4",
+        "--reasoning-parser", "qwen4"
+      ],
+      "env": {
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1"
+      }
+    },
+    {
+      "id": "coder-h200",
+      "name": "Frontier Coder (H200 141GB)",
+      "tier": "frontier",
+      "gpu_label": "1× H200 · 141 GB HBM3e",
+      "description": "80B hybrid Gated-DeltaNet + MoE coding agent (70.6% SWE-bench Verified) in native FP8 with full 256K repo-scale context.",
+      "model_id": "Qwen/Qwen3-Coder-Next-FP8",
+      "display_model": "Qwen3-Coder-Next 80B-A3B (FP8)",
+      "aliases": [
+        "frontier",
+        "h200",
+        "qwen3-coder-next",
+        "claude-opus-4-5",
+        "claude-opus-4-6"
+      ],
+      "hosts": ["bf64"],
+      "prefer_high_gpu_index": true,
+      "remote_port": 18403,
+      "local_port": 18403,
+      "idle_timeout_sec": 900,
+      "max_model_len": 262144,
+      "gpu_memory_utilization": 0.90,
+      "vllm_extra_args": [
+        "--trust-remote-code",
+        "--enable-prefix-caching",
+        "--kv-cache-dtype", "fp8",
+        "--enable-auto-tool-choice",
+        "--tool-call-parser", "qwen3_coder"
+      ],
+      "env": {
+        "VLLM_NO_USAGE_STATS": "1",
+        "DO_NOT_TRACK": "1"
+      }
+    }
+  ]
+}

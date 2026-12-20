@@ -17,6 +17,7 @@ from flask_login import (
     login_required, current_user,
 )
 from werkzeug.security import check_password_hash, generate_password_hash
+from agents import AgentManager, create_agents_blueprint, init_agent_db
 
 ADMIN_USERS = {"gonzc11", "shik2"}
 USERNAME_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{1,30}$")
@@ -154,6 +155,7 @@ def load_user(user_id):
 
 
 init_db()
+init_agent_db(db)
 
 
 PRESENCE_WINDOW = 300  # seconds; a user is "online" if seen in the last 5 min
@@ -1032,8 +1034,16 @@ def admin_reset_password(username):
     return redirect(url_for("admin_dashboard"))
 
 
+agent_manager = AgentManager(
+    db_fn=db,
+    collect_all_fn=collect_all,
+    admin_users=ADMIN_USERS,
+)
+app.register_blueprint(create_agents_blueprint(agent_manager))
+
 _start_background_sampler_once()
+agent_manager.start_watchdog()
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5111, debug=False)
+    app.run(host="127.0.0.1", port=5111, debug=False, threaded=True)
