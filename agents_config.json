@@ -5,7 +5,7 @@
   "default_idle_timeout_sec": 900,
   "watchdog_interval_sec": 8,
   "yield_drain_timeout_sec": 15,
-  "wake_timeout_sec": 300,
+  "wake_timeout_sec": 420,
   "gpu_free_mem_threshold_mb": 500,
   "agents": [
     {
@@ -34,6 +34,7 @@
       "vllm_extra_args": [
         "--quantization", "awq_marlin",
         "--enable-prefix-caching",
+        "--disable-flashinfer-autotune",
         "--enable-auto-tool-choice",
         "--tool-call-parser", "qwen3_coder",
         "--kv-cache-dtype", "fp8"
@@ -71,6 +72,8 @@
         "--trust-remote-code",
         "--language-model-only",
         "--enable-prefix-caching",
+        "--disable-flashinfer-autotune",
+        "--gdn-prefill-backend", "triton",
         "--kv-cache-dtype", "fp8",
         "--enable-auto-tool-choice",
         "--tool-call-parser", "qwen3_coder",
@@ -106,6 +109,8 @@
       "vllm_extra_args": [
         "--trust-remote-code",
         "--enable-prefix-caching",
+        "--disable-flashinfer-autotune",
+        "--gdn-prefill-backend", "triton",
         "--kv-cache-dtype", "fp8",
         "--enable-auto-tool-choice",
         "--tool-call-parser", "qwen3_coder"

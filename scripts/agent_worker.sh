@@ -77,18 +77,46 @@ case "$ACTION" in
         AGENT_MAX_MODEL_LEN="${AGENT_MAX_MODEL_LEN:-65536}"
         AGENT_GPU_MEM_UTIL="${AGENT_GPU_MEM_UTIL:-0.90}"
         HF_HOME="${HF_HOME:-$HOME/llm_agents/hf_cache}"
-        VLLM_VENV="${VLLM_VENV:-$HOME/llm_agents/venv}"
+        _VLLM_VENV="${VLLM_VENV:-$HOME/llm_agents/venv}"
+        _LOCAL_VENV="/tmp/olab-vllm-venv"
+        _VENV_TAR="$HOME/llm_agents/local_venv.tar"
+        unset VLLM_VENV
 
         mkdir -p "$HF_HOME" "$CACHE_DIR/tmp" "$CACHE_DIR/vllm" "$CACHE_DIR/triton" "$CACHE_DIR/inductor" "$CACHE_DIR/flashinfer"
 
-        if [[ -x "${VLLM_VENV}/bin/vllm" ]]; then
-            VLLM_BIN="${VLLM_VENV}/bin/vllm"
-            export PATH="${VLLM_VENV}/bin:${PATH}"
+        # Prefer local-disk venv (/tmp/olab-vllm-venv) to avoid multi-minute NFS Python import latency.
+        # Auto-unpack from shared tarball once per host reboot if >=12 GB free on /tmp.
+        if [[ ! -x "${_LOCAL_VENV}/bin/vllm" && -f "$_VENV_TAR" ]]; then
+            _avail_kb="$(df -Pk /tmp | awk 'NR==2{print $4}')"
+            if [[ "${_avail_kb:-0}" -ge 12582912 ]]; then
+                (
+                    flock -w 120 9
+                    if [[ ! -x "${_LOCAL_VENV}/bin/vllm" ]]; then
+                        echo "[$(date -Iseconds)] Unpacking local vLLM venv to ${_LOCAL_VENV}..." >> "$LOG_FILE"
+                        tar -xf "$_VENV_TAR" -C /tmp
+                    fi
+                ) 9>"/tmp/olab-vllm-unpack-${USER}.lock"
+            fi
+        fi
+
+        if [[ -x "${_LOCAL_VENV}/bin/vllm" ]]; then
+            VLLM_BIN="${_LOCAL_VENV}/bin/vllm"
+            export PATH="${_LOCAL_VENV}/bin:${PATH}"
+        elif [[ -x "${_VLLM_VENV}/bin/vllm" ]]; then
+            VLLM_BIN="${_VLLM_VENV}/bin/vllm"
+            export PATH="${_VLLM_VENV}/bin:${PATH}"
         elif command -v vllm >/dev/null 2>&1; then
             VLLM_BIN="$(command -v vllm)"
         else
-            echo "ERROR: vllm not found at ${VLLM_VENV}/bin/vllm. Run scripts/setup_vllm_env.sh first." >&2
+            echo "ERROR: vllm not found at ${_LOCAL_VENV}/bin/vllm or ${_VLLM_VENV}/bin/vllm. Run scripts/setup_vllm_env.sh first." >&2
             exit 127
+        fi
+
+        # Use offline HF cache mode if model snapshot is already prefetched locally
+        _MODEL_CACHE_DIR="${HF_HOME}/hub/models--${AGENT_MODEL//\//--}/snapshots"
+        if [[ -d "$_MODEL_CACHE_DIR" ]] && [[ -n "$(ls -A "$_MODEL_CACHE_DIR" 2>/dev/null)" ]]; then
+            export HF_HUB_OFFLINE=1
+            export TRANSFORMERS_OFFLINE=1
         fi
 
         export CUDA_DEVICE_ORDER=PCI_BUS_ID
