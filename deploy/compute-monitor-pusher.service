@@ -1,0 +1,14 @@
+[Unit]
+Description=Compute Monitor Outbound HTTPS Telemetry Pusher
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/gonzc11/compute_monitor
+ExecStart=/usr/bin/python3 /home/gonzc11/compute_monitor/pusher.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=default.target

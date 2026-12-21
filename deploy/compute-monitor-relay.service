@@ -1,0 +1,15 @@
+[Unit]
+Description=Compute Monitor Dashboard (Push-Only Relay)
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/ClusterMonitor
+ExecStart=/usr/bin/python3 /opt/ClusterMonitor/app.py
+Restart=always
+RestartSec=5
+Environment=PYTHONUNBUFFERED=1
+Environment=COMPUTE_MONITOR_MODE=relay
+
+[Install]
+WantedBy=multi-user.target

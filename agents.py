@@ -133,6 +133,8 @@ class AgentManager:
         config: Optional[Dict[str, Any]] = None,
         ssh_runner: Optional[Callable] = None,
         http_session: Optional[requests.Session] = None,
+        relay_mode: bool = False,
+        relay_agents_getter: Optional[Callable] = None,
     ):
         self.db = db_fn
         self.collect_all = collect_all_fn
@@ -140,6 +142,8 @@ class AgentManager:
         self.config = config or _load_config()
         self._ssh_runner = ssh_runner or self._default_ssh_run
         self._http = http_session or requests.Session()
+        self.relay_mode = relay_mode
+        self._relay_agents_getter = relay_agents_getter
 
         self.hostname = socket.gethostname().split(".")[0]
         self.controller_host = os.environ.get(
@@ -148,7 +152,9 @@ class AgentManager:
         )
         # Only run background watchdog on the primary controller host unless forced
         env_enable = os.environ.get("AGENT_CONTROLLER_ENABLE")
-        if env_enable is not None:
+        if self.relay_mode:
+            self.is_controller = False
+        elif env_enable is not None:
             self.is_controller = env_enable == "1"
         else:
             self.is_controller = (self.hostname == self.controller_host)
@@ -880,6 +886,12 @@ class AgentManager:
         return out
 
     def get_status_payload(self) -> Dict[str, Any]:
+        if self.relay_mode and self._relay_agents_getter:
+            pushed = self._relay_agents_getter()
+            if isinstance(pushed, dict) and pushed.get("agents"):
+                out = dict(pushed)
+                out["relay_mode"] = True
+                return out
         now = time.time()
         try:
             servers_snapshot = self.collect_all()
@@ -1061,6 +1073,14 @@ class AgentManager:
     # ---- OpenAI & Anthropic Gateway Proxy ----
 
     def proxy_inference(self, upstream_path: str, anthropic_mode: bool = False):
+        if self.relay_mode:
+            msg = "This public relay is monitoring-only (no inbound tunnel into VU). Point your IDE/CLI to augustine.csb.vanderbilt.edu:5111 over campus network or VU VPN."
+            err = (
+                {"type": "error", "error": {"type": "invalid_request_error", "message": msg}}
+                if anthropic_mode
+                else {"error": {"message": msg, "type": "service_unavailable"}}
+            )
+            return jsonify(err), 503
         caller = self.authenticate_api_request()
         if not caller:
             err = (
@@ -1239,6 +1259,8 @@ def create_agents_blueprint(manager: AgentManager) -> Blueprint:
     @bp.route("/api/agents/<agent_id>/wake", methods=["POST"])
     @login_required
     def api_agent_wake(agent_id):
+        if manager.relay_mode:
+            return jsonify({"ok": False, "message": "Dashboard is in push-only relay mode. Connect via VU network/VPN to wake agents on augustine:5111."}), 409
         if agent_id not in manager.runtimes:
             return jsonify({"error": f"Unknown agent {agent_id!r}"}), 404
         ok, msg = manager.wake_agent(agent_id, wait=False)
@@ -1247,6 +1269,8 @@ def create_agents_blueprint(manager: AgentManager) -> Blueprint:
     @bp.route("/api/agents/<agent_id>/unload", methods=["POST"])
     @login_required
     def api_agent_unload(agent_id):
+        if manager.relay_mode:
+            return jsonify({"ok": False, "message": "Dashboard is in push-only relay mode. Connect via VU network/VPN to yield agents on augustine:5111."}), 409
         if agent_id not in manager.runtimes:
             return jsonify({"error": f"Unknown agent {agent_id!r}"}), 404
         reason = f"Yielded for compute by {current_user.username}"

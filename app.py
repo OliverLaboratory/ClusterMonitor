@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compute Monitor - SSH-based server monitoring dashboard."""
 
+import hmac
 import os
 import sqlite3
 import subprocess
@@ -36,6 +37,26 @@ def admin_required(fn):
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "users.db"
 SECRET_KEY_PATH = BASE_DIR / ".secret_key"
+INGEST_TOKEN_PATH = BASE_DIR / ".ingest_token"
+MONITOR_MODE = os.environ.get("COMPUTE_MONITOR_MODE", "local").strip().lower()
+RELAY_STALE_SEC = int(os.environ.get("COMPUTE_MONITOR_RELAY_STALE_SEC", "300"))
+
+
+def _load_ingest_token():
+    env_tok = os.environ.get("COMPUTE_MONITOR_INGEST_TOKEN")
+    if env_tok:
+        return env_tok.strip()
+    if INGEST_TOKEN_PATH.exists():
+        return INGEST_TOKEN_PATH.read_text().strip()
+    tok = secrets.token_urlsafe(36)
+    INGEST_TOKEN_PATH.write_text(tok + "\n")
+    INGEST_TOKEN_PATH.chmod(0o600)
+    return tok
+
+
+INGEST_TOKEN = _load_ingest_token()
+_relay_agents_payload = None
+_relay_last_push_at = 0.0
 
 
 def _load_secret_key():
@@ -464,8 +485,29 @@ def _accumulate_usage(server_name, data):
 
 
 def collect_all():
-    """Collect data from all servers in parallel, using cache."""
+    """Collect data from all servers in parallel, using cache (or pushed snapshots in relay mode)."""
     now = time.time()
+    if MONITOR_MODE == "relay":
+        out = []
+        for srv in SERVERS:
+            cached = _cache.get(srv["name"])
+            if cached and (now - cached["timestamp"]) <= RELAY_STALE_SEC:
+                out.append(cached["data"])
+            elif cached:
+                stale_data = dict(cached["data"])
+                stale_data["online"] = False
+                stale_data["error"] = f"No telemetry push in {int(now - cached['timestamp'])}s"
+                out.append(stale_data)
+            else:
+                out.append({
+                    "name": srv["name"],
+                    "desc": srv["desc"],
+                    "img": srv.get("img"),
+                    "online": False,
+                    "error": "Waiting for telemetry push from cluster...",
+                })
+        return out
+
     results = {}
     stale = []
 
@@ -620,6 +662,51 @@ def api_servers():
 @app.route("/healthz")
 def healthz():
     return "ok", 200
+
+
+@app.route("/api/internal/agents", methods=["GET"])
+def api_internal_agents():
+    """Token-authenticated agent status for pusher.py on loopback."""
+    auth = request.headers.get("Authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not token or not hmac.compare_digest(token, INGEST_TOKEN):
+        return jsonify({"error": "unauthorized"}), 401
+    return jsonify(agent_manager.get_status_payload())
+
+
+@app.route("/api/ingest", methods=["POST"])
+def api_ingest():
+    """Receive outbound-only telemetry pushes from the VU cluster (no reverse tunnel)."""
+    global _relay_agents_payload, _relay_last_push_at
+    auth = request.headers.get("Authorization", "")
+    token = auth[7:].strip() if auth.lower().startswith("bearer ") else ""
+    if not token or not hmac.compare_digest(token, INGEST_TOKEN):
+        return jsonify({"error": "unauthorized"}), 401
+
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "invalid json"}), 400
+
+    now = time.time()
+    accepted = 0
+    for item in payload.get("servers") or []:
+        if not isinstance(item, dict):
+            continue
+        name = item.get("name")
+        if name not in SERVER_NAMES:
+            continue
+        _cache[name] = {"data": item, "timestamp": now}
+        accepted += 1
+        if "error" not in item and item.get("online"):
+            try:
+                _accumulate_usage(name, item)
+            except Exception:
+                pass
+
+    if isinstance(payload.get("agents"), dict):
+        _relay_agents_payload = payload["agents"]
+    _relay_last_push_at = now
+    return jsonify({"ok": True, "accepted": accepted, "ts": int(now)})
 
 
 @app.route("/api/leaderboard")
@@ -893,6 +980,8 @@ def _start_background_sampler_once():
     global _bg_thread_started
     if _bg_thread_started:
         return
+    if MONITOR_MODE == "relay":
+        return
     if os.environ.get("COMPUTE_MONITOR_BG_WORKER") == "0":
         return
     _bg_thread_started = True
@@ -1038,6 +1127,8 @@ agent_manager = AgentManager(
     db_fn=db,
     collect_all_fn=collect_all,
     admin_users=ADMIN_USERS,
+    relay_mode=(MONITOR_MODE == "relay"),
+    relay_agents_getter=lambda: _relay_agents_payload,
 )
 app.register_blueprint(create_agents_blueprint(agent_manager))
 
